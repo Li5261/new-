@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="智能瞭望数据分析处理系统 - 数据详情">
+    <meta name="author" content="智能瞭望数据分析团队">
+    <title>数据详情 - 智能瞭望数据分析处理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>智能瞭望数据分析处理系统</h1>
+            </div>
+            <div class="navbar-menu">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-item">仪表盘</a>
+                <a href="{{ url_for('data.list_data') }}" class="nav-item">数据列表</a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-item logout">退出登录</a>
+            </div>
+        </nav>
+        
+        <!-- 主要内容区域 -->
+        <main class="content">
+            <section class="data-section">
+                <h2 class="section-title">数据详情</h2>
+                
+                {% if data %}
+                <article class="data-detail-card">
+                    <div class="card-header">
+                        <h3 class="data-title">{{ data.title }}</h3>
+                        <a href="{{ url_for('data.list_data') }}" class="btn btn-secondary" aria-label="返回列表">返回列表</a>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="detail-grid">
+                            <div class="detail-image">
+                                {% if data.cover_url %}
+                                <img src="{{ data.cover_url }}" alt="{{ data.title }}" class="detail-cover" loading="lazy">
+                                {% else %}
+                                <div class="no-image">暂无图片</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="detail-content">
+                                <div class="detail-item">
+                                    <span class="detail-label">概要：</span>
+                                    <div class="detail-summary">{{ data.summary }}</div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <span class="detail-label">URL：</span>
+                                    <a href="{{ data.url }}" target="_blank" rel="noopener noreferrer" class="detail-url">{{ data.url }}</a>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <span class="detail-label">关键词：</span>
+                                    <div class="detail-keywords">{{ data.keywords }}</div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <span class="detail-label">创建时间：</span>
+                                    <div class="detail-time">{{ data.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <form action="{{ url_for('data.delete_data', data_id=data.id) }}" method="post" onsubmit="return confirm('确定要删除这条数据吗？')">
+                                <button type="submit" class="btn btn-danger">删除数据</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% else %}
+                <div class="empty-state">
+                    <p>未找到相关数据</p>
+                </div>
+                {% endif %}
+            </section>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© {{ current_year if current_year else '2024' }} 智能瞭望数据分析处理系统 - 版权所有</p>
+        </footer>
+    </div>
+</body>
+</html>

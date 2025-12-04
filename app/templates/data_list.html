@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="智能瞭望数据分析处理系统 - 数据列表管理">
+    <meta name="author" content="智能瞭望数据分析团队">
+    <title>智能瞭望数据分析处理系统 - 数据列表</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 顶部导航栏 -->
+        <header class="navbar">
+            <div class="logo">智能瞭望数据分析处理系统</div>
+            <div class="nav-menu">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-link">返回仪表盘</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-btn">退出</a>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="content">
+            <section class="data-section">
+                <div class="section-header">
+                    <h2 class="section-title">数据列表</h2>
+                </div>
+
+                <!-- 成功消息 -->
+                {% if message %}
+                    <div class="success-message">
+                        {{ message }}
+                    </div>
+                {% endif %}
+
+                <!-- 筛选表单 -->
+                <form class="filter-form" method="GET" action="{{ url_for('data.list_data') }}">
+                    <div class="filter-group">
+                        <label for="keyword">关键词筛选:</label>
+                        <select id="keyword" name="keyword" aria-label="选择关键词">
+                            <option value="">所有关键词</option>
+                            {% for keyword in keywords %}
+                                <option value="{{ keyword }}" {% if keyword_filter == keyword %}selected{% endif %}>{{ keyword }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="date">日期筛选:</label>
+                        <input type="date" id="date" name="date" value="{{ date_filter }}" aria-label="选择日期">
+                    </div>
+                    <button type="submit" class="filter-btn">筛选</button>
+                </form>
+
+                <!-- 数据表格 -->
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">标题</th>
+                                <th scope="col">概要</th>
+                                <th scope="col">URL</th>
+                                <th scope="col">封面</th>
+                                <th scope="col">关键词</th>
+                                <th scope="col">创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if data_list %}
+                                {% for data in data_list %}
+                                    <tr>
+                                        <td class="title-cell" title="{{ data.title }}">{{ data.title[:50] }}{% if data.title|length > 50 %}...{% endif %}</td>
+                                        <td class="summary-cell">{{ data.summary[:100] }}{% if data.summary|length > 100 %}...{% endif %}</td>
+                                        <td class="url-cell"><a href="{{ data.url }}" target="_blank" rel="noopener noreferrer">查看</a></td>
+                                        <td class="thumbnail-cell">
+                                            {% if data.thumbnail_url %}
+                                                <img src="{{ data.thumbnail_url }}" alt="缩略图" class="thumbnail-small" loading="lazy">
+                                            {% else %}
+                                                无
+                                            {% endif %}
+                                        </td>
+                                        <td class="keyword-cell">{{ data.keyword }}</td>
+                                        <td class="date-cell">{{ data.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="no-data">暂无数据</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© {{ current_year if current_year else '2024' }} 智能瞭望数据分析处理系统 - 版权所有</p>
+        </footer>
+    </div>
+</body>
+</html>

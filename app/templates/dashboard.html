@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="智能瞭望数据分析系统 - 专业的数据分析处理平台">
+    <meta name="author" content="智能瞭望数据分析团队">
+    <title>智能瞭望数据分析处理系统 - 仪表盘</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 顶部导航栏 -->
+        <header class="navbar">
+            <div class="logo">智能瞭望数据分析处理系统</div>
+            <div class="user-info">
+                <span class="user-role">欢迎，{{ user.username }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="logout-btn" aria-label="退出系统">退出</a>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="content">
+            <!-- 搜索区域 -->
+            <section class="search-section">
+                <h2 class="section-title">数据搜索</h2>
+                <form method="POST" action="{{ url_for('main.search') }}">
+                    <div class="search-input-group">
+                        <div class="search-options">
+                            <input type="checkbox" id="save-to-db" name="save_to_db" aria-label="保存到数据库">
+                            <label for="save-to-db">保存到数据库</label>
+                        </div>
+                        <input type="text" name="keyword" placeholder="请输入搜索关键词" required aria-required="true">
+                        <button type="submit" class="search-btn">搜索</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 消息显示区域 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="message-container">
+                {% for category, message in messages %}
+                <div class="{{ category }}-message">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                {% if error %}
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+                {% elif message %}
+                    <div class="success-message">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- 搜索结果区域 -->
+            {% if search_results %}
+                <section class="search-result-section">
+                    <div class="section-header">
+                        <h2>搜索结果: {{ keyword }}</h2>
+                        <div class="result-stats">
+                            <span class="result-count">共找到 {{ search_results|length }} 条结果</span>
+                            {% if baidu_count is defined and yaan_count is defined %}
+                                <span class="source-stats">
+                                    百度: {{ baidu_count }} 条 | 
+                                    雅安市人民政府网站: {{ yaan_count }} 条
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="result-list">
+                        {% for item in search_results %}
+                            <article class="result-item {{ 'baidu-result' if item.source == 'baidu' else 'yaan-result' }}">
+                                <div class="result-content">
+                                    <div class="result-header">
+                                        <h3 class="result-title">{{ item.title }}</h3>
+                                        <span class="result-source">
+                                            {{ '百度' if item.source == 'baidu' else '雅安市人民政府网站' }}
+                                        </span>
+                                    </div>
+                                    <p class="result-summary">{{ item.summary }}</p>
+                                    {% if item.publish_date %}
+                                        <div class="result-meta">发布时间: {{ item.publish_date }}</div>
+                                    {% endif %}
+                                    <a href="{{ item.url }}" class="result-link" target="_blank" rel="noopener noreferrer">查看原文</a>
+                                </div>
+                                {% if item.cover_url and item.cover_url != '无封面' %}
+                                    <div class="result-thumbnail">
+                                        <img src="{{ item.cover_url }}" alt="{{ item.title }}" loading="lazy">
+                                    </div>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© {{ current_year if current_year else '2024' }} 智能瞭望数据分析处理系统 - 版权所有</p>
+        </footer>
+    </div>
+</body>
+</html>
